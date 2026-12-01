@@ -1,0 +1,47 @@
+# Name of the alert
+name: Snapshot upload backlog
+# Description and details
+description: |
+  Alert when atelet reports actors whose snapshot upload is overdue (atelet.snapshot.upload.overdue.actors). The highest value per pod is taken first, then summed per cluster.
+  WARNING: more than 100 overdue actors for 5 minutes. Uploads are falling behind.
+  CRITICAL: more than 500 overdue actors for 10 minutes. Actor state is at risk if a worker is lost.
+  Thresholds are sensible defaults, not measured baselines. Tune them against production data.
+# Type of alert: BASELINE | STATIC
+type: STATIC
+# NRQL query
+nrql:
+  query: "SELECT sum(backlog) FROM (SELECT max(atelet.snapshot.upload.overdue.actors) AS backlog FROM Metric WHERE service.name = 'atelet' FACET k8s.cluster.name, k8s.pod.name) FACET k8s.cluster.name"
+# Function used to aggregate the NRQL query value(s) for comparison to the terms.threshold (Default: SINGLE_VALUE)
+valueFunction: SINGLE_VALUE
+# List of Critical and Warning thresholds for the condition
+terms:
+  - priority: CRITICAL
+    operator: ABOVE
+    threshold: 500
+    thresholdDuration: 600
+    thresholdOccurrences: ALL
+  - priority: WARNING
+    operator: ABOVE
+    threshold: 100
+    thresholdDuration: 300
+    thresholdOccurrences: ALL
+# Loss of Signal Settings
+expiration:
+  closeViolationsOnExpiration: true
+  openViolationOnExpiration: false
+  expirationDuration: 300
+# Advanced Signal Settings
+signal:
+  aggregationDelay: 60 # seconds
+  aggregationMethod: EVENT_FLOW
+  aggregationTimer: null # seconds
+  aggregationWindow: 300 # seconds; 30 seconds <= x < 15 minutes
+  fillOption: NONE
+  fillValue: null
+  slideBy: 60 # seconds
+  evaluationDelay: 60
+# OPTIONAL: URL of runbook to be sent with notification
+runbookUrl:
+# Duration after which a violation automatically closes
+# Time in seconds; 300 - 2592000 (Default: 86400 [1 day])
+violationTimeLimitSeconds: 21600

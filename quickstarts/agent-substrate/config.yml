@@ -1,0 +1,70 @@
+id: 3f8a2c1e-7b4d-4e9a-9c51-2d6f0a8b7e43
+slug: agent-substrate
+title: Agent Substrate
+description: |
+  ## Why monitor Agent Substrate?
+  Agent Substrate runs AI agent actors on worker pools in Kubernetes. When worker pools run out of capacity, actors restore slowly, or snapshot uploads fall behind, agents stop responding or lose state. These alerts warn you early.
+  ## What's included in this quickstart?
+  This quickstart includes alerts only. It has no dashboards.
+  - Worker pool has no capacity
+  - Actor crash rate
+  - Actor restore latency (P99)
+  - Snapshot upload backlog
+  The entity types for Agent Substrate ship in newrelic/entity-definitions.
+  ## Send Agent Substrate telemetry to New Relic
+  Agent Substrate components already send OTLP to the OpenTelemetry Collector in the `otel-system` namespace. To forward that data to New Relic, add a New Relic exporter to that Collector. The [Agent Substrate observability guide](https://github.com/agent-substrate/substrate/blob/main/docs/guides/observability.md) lists the metric, span and log names.
+  1. Create a Secret that holds your New Relic license key:
+     ```
+     kubectl create secret generic nr-license --namespace otel-system --from-literal=api-key=<NEW_RELIC_LICENSE_KEY>
+     ```
+  2. Add the following to the Collector config. Set `k8s.cluster.name` to your cluster name. Use `https://otlp.nr-data.net` for US accounts, or `https://otlp.eu01.nr-data.net` for EU accounts. The `otlp` receiver and `batch` processor come from the Collector's existing config.
+     ```yaml
+     processors:
+       k8sattributes: {}
+       resource:
+         attributes:
+           - key: k8s.cluster.name
+             value: <cluster-name>
+             action: upsert
+     exporters:
+       otlphttp/newrelic:
+         endpoint: https://otlp.nr-data.net
+         headers:
+           api-key: ${env:NR_LICENSE_KEY}
+     service:
+       pipelines:
+         metrics/nr:
+           receivers: [otlp]
+           processors: [k8sattributes, resource, batch]
+           exporters: [otlphttp/newrelic]
+         traces/nr:
+           receivers: [otlp]
+           processors: [k8sattributes, resource, batch]
+           exporters: [otlphttp/newrelic]
+         logs/nr:
+           receivers: [otlp]
+           processors: [k8sattributes, resource, batch]
+           exporters: [otlphttp/newrelic]
+     ```
+  3. Pass the key to the Collector as the `NR_LICENSE_KEY` environment variable, read from key `api-key` of the `nr-license` Secret.
+summary: |
+  Alerting for Agent Substrate worker pools, actor restores and snapshot uploads.
+icon: logo.svg
+level: Community
+authors:
+  - New Relic
+documentation:
+  - name: Agent Substrate observability guide
+    description: |
+      Metrics, spans and logs that Agent Substrate emits, and how they are named.
+    url: https://github.com/agent-substrate/substrate/blob/main/docs/guides/observability.md
+dataSourceIds:
+  - agent-substrate
+keywords:
+  - agent
+  - substrate
+  - agents
+  - kubernetes
+  - opentelemetry
+alertPolicies:
+  - agent-substrate

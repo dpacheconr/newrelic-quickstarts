@@ -1,0 +1,47 @@
+# Name of the alert
+name: Actor crash rate
+# Description and details
+description: |
+  Alert when actors crash (ate.actor.crashes, emitted by ateapi), per actor template and worker pool namespace.
+  WARNING: any crash in the window. Actor sandboxes are dying and are restarted or lost.
+  CRITICAL: more than 5 crashes in 10 minutes. Investigate the workload and the worker runtime.
+  Thresholds are placeholders, not measured baselines. Tune with production data.
+# Type of alert: BASELINE | STATIC
+type: STATIC
+# NRQL query
+nrql:
+  query: "SELECT sum(ate.actor.crashes) FROM Metric WHERE service.name = 'ateapi' FACET ate.template.name, ate.workerpool.namespace"
+# Function used to aggregate the NRQL query value(s) for comparison to the terms.threshold (Default: SINGLE_VALUE)
+valueFunction: SINGLE_VALUE
+# List of Critical and Warning thresholds for the condition
+terms:
+  - priority: CRITICAL
+    operator: ABOVE
+    threshold: 5
+    thresholdDuration: 600
+    thresholdOccurrences: ALL
+  - priority: WARNING
+    operator: ABOVE
+    threshold: 0
+    thresholdDuration: 600
+    thresholdOccurrences: ALL
+# Loss of Signal Settings
+expiration:
+  closeViolationsOnExpiration: true
+  openViolationOnExpiration: false
+  expirationDuration: 300
+# Advanced Signal Settings
+signal:
+  aggregationDelay: 60 # seconds
+  aggregationMethod: EVENT_FLOW
+  aggregationTimer: null # seconds
+  aggregationWindow: 300 # seconds; 30 seconds <= x < 15 minutes
+  fillOption: NONE
+  fillValue: null
+  slideBy: 60 # seconds
+  evaluationDelay: 60
+# OPTIONAL: URL of runbook to be sent with notification
+runbookUrl:
+# Duration after which a violation automatically closes
+# Time in seconds; 300 - 2592000 (Default: 86400 [1 day])
+violationTimeLimitSeconds: 21600

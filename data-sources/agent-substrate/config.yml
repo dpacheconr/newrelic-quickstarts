@@ -1,0 +1,17 @@
+id: agent-substrate
+displayName: Agent Substrate
+description: |
+  Agent Substrate runs AI agent actors on Kubernetes worker pools. This data source covers the metrics it emits through OpenTelemetry.
+icon: logo.svg
+install:
+  primary:
+    link:
+      url: https://github.com/agent-substrate/substrate/blob/main/docs/guides/observability.md
+keywords:
+  - agent
+  - substrate
+  - agents
+  - opentelemetry
+categoryTerms:
+  - opentelemetry
+  - kubernetes
